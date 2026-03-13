@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feedback Form</title>
+
+  <!-- Pageclip (required) -->
+  <link rel="stylesheet" href="https://unpkg.com/@pageclip/form/dist/pageclip.css" media="screen" />
+
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#111827;
+      --card:#0b1220cc;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --primary:#6366f1;
+      --primary2:#22c55e;
+      --danger:#ef4444;
+      --ring: rgba(99,102,241,.35);
+      --border: rgba(255,255,255,.10);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1000px 600px at 10% 10%, rgba(99,102,241,.35), transparent 55%),
+        radial-gradient(900px 500px at 90% 20%, rgba(34,197,94,.25), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      padding: 28px 16px;
+    }
+
+    .wrap{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+
+    .hero, .card{
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+
+    .hero{
+      padding: 22px 22px 20px;
+    }
+    .hero h1{
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3.5vw, 32px);
+      letter-spacing: .2px;
+    }
+    .hero p{
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top: 12px;
+    }
+    .chip{
+      font-size: 12px;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.35);
+    }
+
+    .card{
+      padding: 18px;
+    }
+    form{
+      display:grid;
+      gap: 12px;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 560px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    .field input,
+    .field textarea,
+    .field select{
+      width:100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2,6,23,.55);
+      color: var(--text);
+      padding: 11px 12px;
+      outline: none;
+      transition: box-shadow .18s, border-color .18s, transform .08s;
+    }
+
+    .field textarea{
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus{
+      border-color: rgba(99,102,241,.6);
+      box-shadow: 0 0 0 5px var(--ring);
+    }
+
+    .help{
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .rating{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rating input{ display:none; }
+    .rating label{
+      margin:0;
+      cursor:pointer;
+      user-select:none;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2,6,23,.45);
+      color: var(--text);
+      transition: transform .08s, border-color .18s, box-shadow .18s, background .18s;
+    }
+    .rating input:checked + label{
+      border-color: rgba(34,197,94,.65);
+      box-shadow: 0 0 0 5px rgba(34,197,94,.18);
+      background: rgba(34,197,94,.12);
+    }
+    .rating label:active{ transform: scale(.98); }
+
+    .checks{
+      display:grid;
+      gap: 10px;
+    }
+    .check{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2,6,23,.35);
+    }
+    .check input{
+      margin-top: 3px;
+      accent-color: var(--primary2);
+    }
+    .check small{
+      display:block;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .btn{
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), #a78bfa);
+      cursor:pointer;
+      font-weight: 600;
+      transition: transform .08s, filter .18s;
+      width: 100%;
+    }
+    .btn:hover{ filter: brightness(1.06); }
+    .btn:active{ transform: translateY(1px); }
+    .btn:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    .ghost{
+      width:auto;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+    }
+
+    .status{
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .error{
+      color: #fecaca;
+    }
+
+    .footer-note{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .footer-note a{ color: #c7d2fe; text-decoration: none; }
+    .footer-note a:hover{ text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>We’d love your feedback</h1>
+      <p>
+        Tell us what went well, what didn’t, and what you’d like to see next.
+        This form submits to <strong>Pageclip</strong> using your action URL.
+      </p>
+
+      <div class="chips">
+        <div class="chip">Clean UI</div>
+        <div class="chip">Client-side validation</div>
+        <div class="chip">Character counter</div>
+        <div class="chip">Pageclip submit button spinner</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form
+        id="feedbackForm"
+        action="https://send.pageclip.co/LLQpVjFjrWBYusEkubbjPwGm9seLZCVI"
+        class="pageclip-form"
+        method="post"
+      >
+        <!-- Name + Email -->
+        <div class="row">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" name="name" placeholder="Your name" autocomplete="name" required />
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+        </div>
+
+        <!-- Topic -->
+        <div class="field">
+          <label for="topic">Topic</label>
+          <select id="topic" name="topic" required>
+            <option value="" selected disabled>Select a topic</option>
+            <option>Website</option>
+            <option>Product</option>
+            <option>Support</option>
+            <option>Bug report</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <!-- Rating -->
+        <div class="field">
+          <label>Overall rating</label>
+          <div class="rating" role="radiogroup" aria-label="Overall rating">
+            <input type="radio" id="r1" name="rating" value="1" required />
+            <label for="r1">1</label>
+
+            <input type="radio" id="r2" name="rating" value="2" />
+            <label for="r2">2</label>
+
+            <input type="radio" id="r3" name="rating" value="3" />
+            <label for="r3">3</label>
+
+            <input type="radio" id="r4" name="rating" value="4" />
+            <label for="r4">4</label>
+
+            <input type="radio" id="r5" name="rating" value="5" />
+            <label for="r5">5</label>
+          </div>
+          <div class="help">1 = poor, 5 = excellent</div>
+        </div>
+
+        <!-- Message -->
+        <div class="field">
+          <label for="message">Feedback</label>
+          <textarea
+            id="message"
+            name="message"
+            placeholder="Write your feedback here..."
+            minlength="10"
+            maxlength="500"
+            required
+          ></textarea>
+          <div class="help">
+            <span id="count">0</span>/500 characters
+          </div>
+        </div>
+
+        <!-- Consent -->
+        <div class="checks">
+          <div class="check">
+            <input id="contactOk" type="checkbox" name="contact_ok" value="yes" />
+            <div>
+              <label for="contactOk" style="margin:0;color:var(--text);font-size:13px;">You may contact me about my feedback</label>
+              <small>Optional. Helps us follow up if needed.</small>
+            </div>
+          </div>
+
+          <div class="check">
+            <input id="terms" type="checkbox" required />
+            <div>
+              <label for="terms" style="margin:0;color:var(--text);font-size:13px;">I confirm this feedback is genuine</label>
+              <small>Required to submit.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="ghost" id="resetBtn">Reset</button>
+
+          <!-- Pageclip button with spinner -->
+          <button type="submit" class="pageclip-form__submit btn" id="submitBtn">
+            <span>Send feedback</span>
+          </button>
+        </div>
+
+        <div id="status" class="status" aria-live="polite"></div>
+
+        <div class="footer-note">
+          Uses Pageclip endpoint in your <code>action</code>. Keep the Pageclip script at the bottom of the page.
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Pageclip (required) -->
+  <script src="https://unpkg.com/@pageclip/form/dist/pageclip.js"></script>
+
+  <script>
+    const form = document.getElementById('feedbackForm');
+    const message = document.getElementById('message');
+    const count = document.getElementById('count');
+    const statusEl = document.getElementById('status');
+    const resetBtn = document.getElementById('resetBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Character counter
+    function updateCount(){
+      count.textContent = String(message.value.length);
+    }
+    updateCount();
+    message.addEventListener('input', updateCount);
+
+    // Small UX validation + status messaging
+    form.addEventListener('submit', (e) => {
+      statusEl.classList.remove('error');
+      statusEl.textContent = '';
+
+      // Browser will handle required fields, but we can add a friendly message
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        statusEl.classList.add('error');
+        statusEl.textContent = 'Please fill all required fields correctly.';
+        return;
+      }
+
+      // Let Pageclip handle submit; show a message immediately
+      submitBtn.disabled = true;
+      statusEl.textContent = 'Sending...';
+    });
+
+    // Re-enable button after Pageclip completes (success or error)
+    // Pageclip fires custom events on the form element.
+    form.addEventListener('pageclip:success', () => {
+      submitBtn.disabled = false;
+      statusEl.textContent = 'Thanks! Your feedback was sent successfully.';
+      form.reset();
+      updateCount();
+    });
+
+    form.addEventListener('pageclip:error', () => {
+      submitBtn.disabled = false;
+      statusEl.classList.add('error');
+      statusEl.textContent = 'Something went wrong. Please try again.';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      updateCount();
+      statusEl.classList.remove('error');
+      statusEl.textContent = '';
+      submitBtn.disabled = false;
+    });
+  </script>
+</body>
+</html>
